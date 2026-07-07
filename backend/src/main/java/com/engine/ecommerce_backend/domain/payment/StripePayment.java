@@ -26,6 +26,7 @@ public class StripePayment implements PaymentGateway {
 
     @Override
     public PaymentProcessorResult initializePayment(BigDecimal amount, long orderId) {
+        System.out.println(amount);
         long amountInCents = amount.multiply(BigDecimal.valueOf(100)).longValue();
 
         Map<String, String> metadata = new HashMap<>();
@@ -47,7 +48,7 @@ public class StripePayment implements PaymentGateway {
 
             return new PaymentProcessorResult(paymentIntent.getClientSecret());
         } catch (StripeException e) {
-            throw new RuntimeException("Failed to initalize Stripe payment for OrderId: " + orderId);
+            throw new RuntimeException("Failed to initalize Stripe payment for OrderId: " + orderId, e);
         }
     }
 

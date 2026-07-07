@@ -7,10 +7,13 @@ import com.engine.ecommerce_backend.domain.payment.PaymentProcessorResult;
 import com.engine.ecommerce_backend.domain.payment.PaymentService;
 import com.engine.ecommerce_backend.domain.product.Product;
 import com.engine.ecommerce_backend.domain.product.ProductRepository;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 @Service
 public class OrderService {
@@ -35,6 +38,7 @@ public class OrderService {
         newOrder.setGuestName("Bruce Wayne");
         newOrder.setGuestEmail("bruce.wayne@example.com");
         newOrder.setDeliveryAddress("Wayne Manor, 1007 Mountain Drive, Gotham City");
+        newOrder.setGuestPhone("212-555-2368");
         for (OrderItem item : orderItems) {
             newOrder.addItem(item);
         }
@@ -51,9 +55,9 @@ public class OrderService {
 
     private List<OrderItem> convertToOrderItems(List<Item> items) {
         return items.stream()
-                .filter(item -> productRepository.findByProductName(item.productName()) == null)
                 .map(item -> {
                     Product product = productRepository.findByProductName(item.productName());
+                    if (product == null) return null;
                     OrderItem orderItem = new OrderItem();
                     orderItem.setProductItemId(product.getId());
                     orderItem.setProductItemName(product.getProductName());
@@ -61,6 +65,7 @@ public class OrderService {
                     orderItem.setPriceAtPurchase(product.getPrice());
                     return orderItem;
                 })
+                .filter(Objects::nonNull)
                 .toList();
     }
 
@@ -68,5 +73,21 @@ public class OrderService {
         return items.stream()
                 .map( item -> item.getPriceAtPurchase() * item.getQuantity())
                 .reduce(0.0, Double::sum);
+    }
+
+    public void updateStatus(String orderId, String status) {
+        Order order = orderRepository.findById(Long.valueOf(orderId))
+                .orElseThrow(() -> new EntityNotFoundException("Order not found with ID: " + orderId));
+
+        switch (status) {
+            case "PAID":
+                order.setStatus(OrderStatus.PAID);
+                orderRepository.save(order);
+                break;
+            case "FAILED":
+                order.setStatus(OrderStatus.FAILED);
+                orderRepository.save(order);
+                break;
+        }
     }
 }

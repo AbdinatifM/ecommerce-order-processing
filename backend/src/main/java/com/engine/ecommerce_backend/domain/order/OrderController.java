@@ -20,8 +20,9 @@ public class OrderController {
     }
 
 
-    @PostMapping("/")
+    @PostMapping()
     public ResponseEntity<CheckoutResponse> checkOut(@RequestBody PostItems postItems) {
+        System.out.println(postItems);
         CheckoutResponse checkoutResponse = orderService.checkOut(postItems);
         return new ResponseEntity<>(checkoutResponse, HttpStatus.OK);
     }

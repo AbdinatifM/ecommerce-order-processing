@@ -25,7 +25,7 @@ public class ProductSeeder implements CommandLineRunner {
 
 
     private void seedProduct(String name, double price, int quantity, String imageUrl) {
-        if (productRepository.findByProductName(name).isEmpty()) {
+        if (productRepository.findByProductName(name) == null) {
             Product product = new Product();
 
             product.setProductName(name);

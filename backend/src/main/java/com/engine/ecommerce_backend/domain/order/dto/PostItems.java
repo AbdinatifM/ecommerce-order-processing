@@ -4,6 +4,5 @@ import java.util.List;
 
 public record PostItems(
     String paymentMethod,
-    String guestEmail,
     List<Item> items
 ){}
